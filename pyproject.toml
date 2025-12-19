@@ -1,0 +1,11 @@
+[project]
+name = "mysalary-mcp-server"
+version = "0.1.0"
+description = "My Salary MCP Server"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.124.2",
+    "fastmcp>=2.13.3",
+    "httpx>=0.28.1",
+]

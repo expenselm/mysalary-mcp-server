@@ -1,0 +1,30 @@
+version: '3'
+
+tasks:
+  run-mcp-inspector:
+    cmds:
+      - npx @modelcontextprotocol/inspector
+  run-api-local:
+    cmds:
+      - uv run --package expai_api -- uvicorn expai_api.main:app --reload --port 8080 --proxy-headers
+    env:
+      LOG_LEVEL: DEBUG
+  run-mcp-local-old:
+    cmds:
+      - uv run -- uvicorn --app-dir src mysalary_mcp_server.main:app --reload --port 8080 --proxy-headers
+    env:
+      LOG_LEVEL: DEBUG
+  run-mcp-local:
+    cmds:
+      - fastmcp run src/mysalary_mcp_server/main.py --transport http --port 8080
+    env:
+      LOG_LEVEL: DEBUG
+  deploy-mcp-dev:
+    # This task build, tag and push the Docker image to the GCP container registry (underdoc-dev)
+    # Use GCP console to deploy the new image to Cloud Run
+    cmds:
+      - gcloud config set project underdoc-dev
+      - gcloud auth application-default set-quota-project underdoc-dev
+      - podman build --platform linux/amd64 -t mysalary-mcp -f Dockerfile .
+      - podman tag mysalary-mcp us-central1-docker.pkg.dev/underdoc-dev/cloud-run-source-deploy/mysalary-mcp:latest
+      - podman push us-central1-docker.pkg.dev/underdoc-dev/cloud-run-source-deploy/mysalary-mcp
